@@ -22,7 +22,13 @@ export async function GET(request) {
     const { default: dbConnect } = await import('@/lib/mongodb');
     const { default: Guest } = await import('@/models/Guest');
 
-    await dbConnect();
+    const conn = await dbConnect();
+    if (!conn) {
+      return NextResponse.json(
+        { error: 'Database connection failed. Please check server configuration.' },
+        { status: 500 }
+      );
+    }
 
     const exactMatch = await Guest.findOne({ name_lower: normalizedInput });
 
