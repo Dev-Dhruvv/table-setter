@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
-import dbConnect from '@/lib/mongodb';
-import Guest from '@/models/Guest';
 
-// Force dynamic rendering - never statically generate this API route at build time
+// NEVER run this at build time
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 export async function GET(request) {
   try {
@@ -19,10 +18,12 @@ export async function GET(request) {
 
     const normalizedInput = name.trim().toLowerCase();
 
-    // Lazy DB connection - only runs at runtime
+    // Lazy imports - only load at runtime when API is actually called
+    const { default: dbConnect } = await import('@/lib/mongodb');
+    const { default: Guest } = await import('@/models/Guest');
+
     await dbConnect();
 
-    // Exact match only
     const exactMatch = await Guest.findOne({ name_lower: normalizedInput });
 
     if (exactMatch) {
@@ -32,7 +33,6 @@ export async function GET(request) {
       });
     }
 
-    // No match found
     return NextResponse.json(
       { error: 'Guest not found' },
       { status: 404 }
