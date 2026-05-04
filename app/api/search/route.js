@@ -16,6 +16,7 @@ export async function GET(request) {
 
     const normalizedInput = name.trim().toLowerCase();
 
+    // Lazy DB connection - only runs at runtime
     await dbConnect();
 
     // Exact match only
