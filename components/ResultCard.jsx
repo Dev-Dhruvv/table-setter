@@ -1,4 +1,4 @@
-import { User, AlertCircle, LayoutGrid } from 'lucide-react';
+import { User, AlertCircle, LayoutGrid, Users } from 'lucide-react';
 
 export default function ResultCard({ result, error }) {
   if (!result && !error) {
@@ -27,6 +27,15 @@ export default function ResultCard({ result, error }) {
 
   return (
     <div className="mt-6 rounded-2xl bg-gradient-to-b from-cream-50 via-white to-cream-50/50 border border-cream-200 p-8 animate-fade-in">
+      {/* Top Image */}
+      <div className="mb-8">
+        <img 
+          src="/result-top.jpeg" 
+          alt="Welcome" 
+          className="w-full h-auto rounded-2xl shadow-lg"
+        />
+      </div>
+      
       {/* Welcome Section */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-14 h-14 bg-champagne-400/10 rounded-full mb-4">
@@ -73,6 +82,33 @@ export default function ResultCard({ result, error }) {
         <p className="text-stone-400 text-xs mt-6">
           Please proceed at your convenience
         </p>
+        
+        {/* Table Members Section */}
+        {result.tableMembers && result.tableMembers.length > 1 && (
+          <div className="mt-8 pt-6 border-t border-cream-200">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <Users size={16} className="text-champagne-500" strokeWidth={1.5} />
+              <span className="text-xs text-stone-500 uppercase tracking-[0.15em]">
+                {result.reservedTable || 'Your Table Members'}
+              </span>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-2 max-w-sm mx-auto">
+              {result.tableMembers.map((member, index) => (
+                <div
+                  key={index}
+                  className={`text-sm px-3 py-2 rounded-lg ${
+                    member.name === result.name
+                      ? 'bg-champagne-100 text-champagne-700 font-medium'
+                      : 'bg-cream-50 text-stone-600'
+                  }`}
+                >
+                  {member.name}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

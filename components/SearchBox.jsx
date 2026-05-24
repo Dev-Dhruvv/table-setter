@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Loader2 } from 'lucide-react';
 import ResultCard from './ResultCard';
 
@@ -9,6 +9,11 @@ export default function SearchBox() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  // Warm up server cache in background when page loads
+  useEffect(() => {
+    fetch('/api/search?warmup=1').catch(() => {});
+  }, []);
 
   const handleSearch = async () => {
     if (!query.trim()) {

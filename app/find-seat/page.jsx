@@ -1,12 +1,21 @@
+'use client';
+
+import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import SearchBox from '@/components/SearchBox';
-
-export const metadata = {
-  title: 'Welcome | Find Your Table',
-  description: 'Discover your seat assignment',
-};
+import LoadingScreen from '@/components/LoadingScreen';
 
 export default function FindSeatPage() {
+  const [showLoading, setShowLoading] = useState(true);
+
+  const handleLoadingComplete = () => {
+    setShowLoading(false);
+  };
+
+  if (showLoading) {
+    return <LoadingScreen onComplete={handleLoadingComplete} />;
+  }
+
   return (
     <main className="min-h-screen relative flex items-center justify-center p-4 md:p-8">
       {/* Luxury cream gradient background */}

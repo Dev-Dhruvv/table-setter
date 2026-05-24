@@ -4,8 +4,9 @@ import { NextResponse } from 'next/server';
 export const dynamic = 'force-dynamic';
 
 // In-memory cache for ultra-fast repeated lookups
-// Key: normalized name, Value: { name, table }
+// Structure: { guests: Map<name_lower, guest>, tableGroups: Map<tableNumber, guest[]> }
 let guestCache = null;
+let tableGroupsCache = null;
 let cacheTimestamp = 0;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -18,21 +19,46 @@ async function getGuestFromCache(name) {
     const conn = await dbConnect();
     if (!conn) return null;
 
-    const allGuests = await Guest.find({}, { name: 1, name_lower: 1, table: 1 }).lean();
+    const allGuests = await Guest.find({}, { name: 1, name_lower: 1, table: 1, reservedTable: 1 }).lean();
+    
+    // Build individual guest cache
     guestCache = new Map();
     for (const g of allGuests) {
-      guestCache.set(g.name_lower, { name: g.name, table: g.table });
+      guestCache.set(g.name_lower, { name: g.name, table: g.table, reservedTable: g.reservedTable });
     }
+    
+    // Build table groups cache
+    tableGroupsCache = new Map();
+    for (const g of allGuests) {
+      if (!tableGroupsCache.has(g.table)) {
+        tableGroupsCache.set(g.table, []);
+      }
+      tableGroupsCache.get(g.table).push({ name: g.name, reservedTable: g.reservedTable });
+    }
+    
     cacheTimestamp = Date.now();
   }
 
-  return guestCache.get(name) || null;
+  const guest = guestCache.get(name);
+  if (!guest) return null;
+  
+  // Return guest with all table members
+  return {
+    ...guest,
+    tableMembers: tableGroupsCache.get(guest.table) || []
+  };
 }
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const name = searchParams.get('name');
+
+    // Warm-up request: pre-load cache when user opens the page
+    if (searchParams.get('warmup') === '1') {
+      await getGuestFromCache('');
+      return NextResponse.json({ warmed: true });
+    }
 
     if (!name || name.trim() === '') {
       return NextResponse.json(
@@ -51,6 +77,8 @@ export async function GET(request) {
         {
           name: exactMatch.name,
           table: exactMatch.table,
+          reservedTable: exactMatch.reservedTable,
+          tableMembers: exactMatch.tableMembers,
         },
         {
           // Cache this response for 1 minute in browser/CDN

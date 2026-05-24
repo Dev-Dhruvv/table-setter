@@ -15,6 +15,10 @@ const GuestSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
+  reservedTable: {
+    type: String,
+    default: '',
+  },
 });
 
 // Safe model export for Next.js hot reload
