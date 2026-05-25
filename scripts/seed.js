@@ -17,6 +17,7 @@ const GuestSchema = new mongoose.Schema({
   name: { type: String, required: true },
   name_lower: { type: String, required: true, index: true },
   table: { type: Number, required: true },
+  reservedTable: { type: String, default: '' },
 });
 
 const Guest = mongoose.models.Guest || mongoose.model('Guest', GuestSchema);
@@ -28,14 +29,16 @@ async function seedFromCSV(filePath) {
     fs.createReadStream(filePath)
       .pipe(csv())
       .on('data', (row) => {
-        const name = row.name || row.Name || row.NAME || row.guest || row.Guest;
-        const table = parseInt(row.table || row.Table || row.TABLE || row.tableNumber);
+        const name = row.name || row.Name || row.NAME || row.guest || row.Guest || row['Guest Name'];
+        const table = parseInt(row.table || row.Table || row.TABLE || row.tableNumber || row['Table Number']);
+        const reservedTable = row.reservedTable || row['Reserved Table'] || row.reserved || '';
 
         if (name && !isNaN(table)) {
           guests.push({
             name: name.trim(),
             name_lower: name.trim().toLowerCase(),
             table: table,
+            reservedTable: reservedTable.trim(),
           });
         }
       })

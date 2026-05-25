@@ -40,7 +40,18 @@ async function getGuestFromCache(name) {
   }
 
   const guest = guestCache.get(name);
-  if (!guest) return null;
+  if (!guest) {
+    // Try partial match - search for names containing the input
+    for (const [key, value] of guestCache.entries()) {
+      if (key.includes(name) || name.includes(key)) {
+        return {
+          ...value,
+          tableMembers: tableGroupsCache.get(value.table) || []
+        };
+      }
+    }
+    return null;
+  }
   
   // Return guest with all table members
   return {
